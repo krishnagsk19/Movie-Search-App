@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { Star, Heart } from 'lucide-react';
 import { getPosterUrl } from '../utils/imageHelper';
 
@@ -6,7 +7,10 @@ export default function MovieCard({ movie }) {
   const rating = movie.vote_average ? movie.vote_average.toFixed(1) : 'NR';
 
   return (
-    <article className="group relative bg-slate-800/60 border border-slate-700/60 rounded-xl overflow-hidden shadow-md hover:shadow-amber-500/10 hover:border-slate-600 transition-all duration-300 flex flex-col">
+    <Link
+      to={`/movie/${movie.id}`}
+      className="group relative bg-slate-800/60 border border-slate-700/60 rounded-xl overflow-hidden shadow-md hover:shadow-amber-500/10 hover:border-slate-600 transition-all duration-300 flex flex-col"
+    >
       {/* Poster Container */}
       <div className="relative aspect-[2/3] bg-slate-800 overflow-hidden">
         <img
@@ -22,6 +26,7 @@ export default function MovieCard({ movie }) {
           aria-label="Add to favorites"
           onClick={(e) => {
             e.preventDefault();
+            e.stopPropagation();
             console.log('Favorite clicked:', movie.title);
           }}
           className="absolute top-2.5 right-2.5 p-2 rounded-full bg-slate-900/75 text-slate-300 hover:text-rose-500 hover:bg-slate-900 backdrop-blur-sm transition-colors cursor-pointer"
@@ -46,6 +51,6 @@ export default function MovieCard({ movie }) {
         </h2>
         <p className="text-xs text-slate-400 mt-1">{releaseYear}</p>
       </div>
-    </article>
+    </Link>
   );
 }
