@@ -1,16 +1,25 @@
-# React + Vite
+# CineSearch — React Movie Discovery App
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A responsive movie discovery web application built with **React**, **Vite**, and **Tailwind CSS**, powered by the **TMDB API**. Curated for Tamil, South Indian, Pan-Indian, and International cinema with instant search, detailed cast & metadata views, and persistent favorites.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Curated Regional & Global Feed:** Combines Tamil, South Indian (`ta|te|ml|kn`), Pan-Indian (`hi`), and International releases via TMDB `/discover` and `/movie/popular` endpoints with one-click category filtering.
+- **Controlled Search & Validation:** Search movies by title with inline empty-query validation, clear reset button, and empty-state feedback.
+- **Dynamic Movie Details (`/movie/:id`):** Displays backdrop artwork, poster, rating, runtime, release date, genres, overview, and top-billed cast.
+- **Persistent Favorites:** Global state managed via React Context API (`FavoritesContext`) backed by a custom `useLocalStorage` hook so saved movies persist across browser refreshes.
+- **Resilient Network Handling:** Uses `AbortController` to cancel stale in-flight requests alongside dedicated loading spinners and error retry states.
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Frontend:** React 19, Vite, React Router DOM
+- **Styling:** Tailwind CSS, Lucide React Icons
+- **API:** The Movie Database (TMDB) REST API v3
+- **State & Storage:** React Context API + Custom `useLocalStorage` Hook
 
-## Expanding the ESLint configuration
+## Local Setup
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+1. **Clone the repository:**
+   ```bash
+   git clone [https://github.com/Krishnagsk19/movie-search-app.git](https://github.com/Krishnagsk19/movie-search-app.git)
+   cd movie-search-app
