@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Star, Clock, Calendar, Heart } from 'lucide-react';
 import { getMovieDetails } from '../services/api';
 import { getPosterUrl, getBackdropUrl, getProfileUrl } from '../utils/imageHelper';
+import { useFavorites } from '../context/FavoritesContext';
 import Loader from '../components/Loader';
 import ErrorMessage from '../components/ErrorMessage';
 
@@ -12,6 +13,7 @@ export default function MovieDetails() {
 
   const [movie, setMovie] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const { isFavorite, toggleFavorite } = useFavorites();
   const [error, setError] = useState(null);
   const [retryCount, setRetryCount] = useState(0);
 
@@ -151,11 +153,19 @@ export default function MovieDetails() {
             <div className="pt-2">
               <button
                 type="button"
-                onClick={() => console.log('Favorite details clicked:', movie.title)}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm font-medium text-white transition-colors cursor-pointer"
+                onClick={() => toggleFavorite(movie)}
+                className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border text-sm font-medium transition-colors cursor-pointer ${
+                  isFavorite(movie.id)
+                    ? 'bg-rose-500/15 border-rose-500/50 text-rose-400 hover:bg-rose-500/25'
+                    : 'bg-slate-800 hover:bg-slate-700 border-slate-600 text-white'
+                }`}
               >
-                <Heart className="w-4 h-4" />
-                <span>Add to Favorites</span>
+                <Heart
+                  className={`w-4 h-4 ${isFavorite(movie.id) ? 'fill-rose-500 text-rose-500' : ''}`}
+                />
+                <span>
+                  {isFavorite(movie.id) ? 'Saved in Favorites' : 'Add to Favorites'}
+                </span>
               </button>
             </div>
           </div>

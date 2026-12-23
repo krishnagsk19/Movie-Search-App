@@ -1,7 +1,10 @@
 import { Link, NavLink } from 'react-router-dom';
 import { Film, Heart } from 'lucide-react';
+import { useFavorites } from '../context/FavoritesContext';
 
 export default function Navbar() {
+  const { favorites } = useFavorites();
+
   const linkClass = ({ isActive }) =>
     `flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
       isActive
@@ -24,6 +27,11 @@ export default function Navbar() {
           <NavLink to="/favorites" className={linkClass}>
             <Heart className="w-4 h-4" />
             <span>Favorites</span>
+            {favorites.length > 0 && (
+              <span className="ml-0.5 px-1.5 py-0.5 text-xs rounded-full bg-slate-950/25 font-bold">
+                {favorites.length}
+              </span>
+            )}
           </NavLink>
         </div>
       </nav>

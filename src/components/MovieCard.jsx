@@ -1,8 +1,12 @@
 import { Link } from 'react-router-dom';
 import { Star, Heart } from 'lucide-react';
 import { getPosterUrl } from '../utils/imageHelper';
+import { useFavorites } from '../context/FavoritesContext';
 
 export default function MovieCard({ movie }) {
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const liked = isFavorite(movie.id);
+
   const releaseYear = movie.release_date ? movie.release_date.slice(0, 4) : 'N/A';
   const rating = movie.vote_average ? movie.vote_average.toFixed(1) : 'NR';
 
@@ -20,18 +24,22 @@ export default function MovieCard({ movie }) {
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
         />
 
-        {/* Favorite Heart Button (Interactive in Stage 7) */}
+        {/* Favorite Heart Button */}
         <button
           type="button"
-          aria-label="Add to favorites"
+          aria-label={liked ? 'Remove from favorites' : 'Add to favorites'}
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
-            console.log('Favorite clicked:', movie.title);
+            toggleFavorite(movie);
           }}
-          className="absolute top-2.5 right-2.5 p-2 rounded-full bg-slate-900/75 text-slate-300 hover:text-rose-500 hover:bg-slate-900 backdrop-blur-sm transition-colors cursor-pointer"
+          className={`absolute top-2.5 right-2.5 p-2 rounded-full bg-slate-900/75 backdrop-blur-sm transition-colors cursor-pointer ${
+            liked
+              ? 'text-rose-500 hover:bg-slate-900'
+              : 'text-slate-300 hover:text-rose-500 hover:bg-slate-900'
+          }`}
         >
-          <Heart className="w-4 h-4" />
+          <Heart className={`w-4 h-4 ${liked ? 'fill-rose-500' : ''}`} />
         </button>
 
         {/* Rating Badge */}
