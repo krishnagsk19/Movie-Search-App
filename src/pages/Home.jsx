@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { getCuratedMovies, searchMovies } from '../services/api';
 import SearchBar from '../components/SearchBar';
 import MovieList from '../components/MovieList';
+import Loader from '../components/Loader';
+import ErrorMessage from '../components/ErrorMessage';
 
 const CATEGORIES = [
   { id: 'mix', label: 'Featured Mix' },
@@ -16,22 +18,32 @@ export default function Home() {
   const [category, setCategory] = useState('mix');
   const [inputValue, setInputValue] = useState('');
   const [submittedQuery, setSubmittedQuery] = useState('');
-  const [hasFetched, setHasFetched] = useState(false);
+
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [searchWarning, setSearchWarning] = useState('');
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
 
     async function loadMovies() {
+      setIsLoading(true);
+      setError(null);
+
       try {
         const data = submittedQuery
           ? await searchMovies(submittedQuery, 1, controller.signal)
           : await getCuratedMovies(category, 1, controller.signal);
 
         setMovies(data.results || []);
-        setHasFetched(true);
-      } catch (error) {
-        if (error.name !== 'AbortError') {
-          console.error('Failed to fetch movies:', error);
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          setError(err.message || 'Failed to fetch movies.');
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
         }
       }
     }
@@ -39,37 +51,61 @@ export default function Home() {
     loadMovies();
 
     return () => controller.abort();
-  }, [submittedQuery, category]);
+  }, [submittedQuery, category, retryCount]);
+
+  const handleQueryChange = (value) => {
+    setInputValue(value);
+    if (searchWarning) setSearchWarning('');
+  };
 
   const handleSearch = () => {
-    setSubmittedQuery(inputValue.trim());
+    const trimmed = inputValue.trim();
+    if (!trimmed) {
+      setSearchWarning('Please enter a movie title before searching.');
+      return;
+    }
+    setSearchWarning('');
+    setSubmittedQuery(trimmed);
   };
 
   const handleClear = () => {
     setInputValue('');
     setSubmittedQuery('');
+    setSearchWarning('');
+  };
+
+  const handleCategorySelect = (catId) => {
+    setCategory(catId);
+    setSearchWarning('');
   };
 
   const activeCategoryLabel =
-    CATEGORIES.find((c) => c.id === category)?.label || 'Popular Movies';
+    CATEGORIES.find((c) => c.id === category)?.label || 'Popular';
 
   return (
     <section>
       <SearchBar
         query={inputValue}
-        onQueryChange={setInputValue}
+        onQueryChange={handleQueryChange}
         onSearch={handleSearch}
         onClear={handleClear}
       />
 
-      {/* Category Filter Pills (shown when not actively viewing search results) */}
+      {/* Empty Search Validation Hint */}
+      {searchWarning && (
+        <p className="text-amber-400 text-xs sm:text-sm -mt-3 mb-5">
+          {searchWarning}
+        </p>
+      )}
+
+      {/* Category Filter Pills */}
       {!submittedQuery && (
         <div className="flex flex-wrap gap-2 mb-6">
           {CATEGORIES.map((cat) => (
             <button
               key={cat.id}
               type="button"
-              onClick={() => setCategory(cat.id)}
+              onClick={() => handleCategorySelect(cat.id)}
               className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
                 category === cat.id
                   ? 'bg-amber-500 text-slate-950 font-semibold'
@@ -88,7 +124,21 @@ export default function Home() {
           : `${activeCategoryLabel} Movies`}
       </h1>
 
-      {hasFetched && movies.length === 0 ? (
+      {/* Conditional Rendering: Loading -> Error -> Empty -> Results */}
+      {isLoading ? (
+        <Loader
+          message={
+            submittedQuery
+              ? `Searching for "${submittedQuery}"...`
+              : `Loading ${activeCategoryLabel.toLowerCase()} movies...`
+          }
+        />
+      ) : error ? (
+        <ErrorMessage
+          message={error}
+          onRetry={() => setRetryCount((prev) => prev + 1)}
+        />
+      ) : movies.length === 0 ? (
         <div className="text-center py-16 bg-slate-800/40 border border-slate-800 rounded-2xl">
           <p className="text-lg font-medium text-slate-200">
             No movies found matching "{submittedQuery}"
